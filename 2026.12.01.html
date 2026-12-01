@@ -19,6 +19,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Lexend,system-
 header{padding:28px max(5vw,16px) 8px;max-width:860px;margin:auto}
 h1{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0 0 4px;font-weight:600;text-wrap:balance}
 .sub{color:var(--mut);margin:0}
+.tabs{display:flex;gap:6px;max-width:860px;margin:14px auto 0;padding:0 max(5vw,16px);border-bottom:2px solid var(--line)}
+.tabs button{min-height:44px;padding:8px 16px;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;color:var(--mut);font:500 16px Lexend,sans-serif;cursor:pointer;text-align:left}
+.tabs button small{display:block;font-size:13px;font-weight:400}
+.tabs button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav .scroll{display:flex;gap:8px;max-width:860px;margin:auto;padding:10px max(5vw,16px)}
 nav a{flex:none;text-decoration:none;color:var(--acc);background:var(--accbg);padding:6px 12px;border-radius:99px;font-size:14px;font-weight:500}
@@ -64,27 +68,38 @@ select.ok{border-color:var(--ok)}select.no{border-color:var(--no)}
 </head>
 <body>
 <header>
-  <h1>Grade 7 Mathematics — Final Test Practice</h1>
+  <h1>Grade 7 Mathematics — Practice</h1>
   <p class="sub">Semester 1 · Chapters 1–5</p>
 </header>
+<div class="tabs" role="tablist">
+  <button role="tab" data-tab="final-test" aria-selected="true">Final Test Practice <small>33 questions</small></button>
+  <button role="tab" data-tab="inequality" aria-selected="false">Inequality <small>20 questions</small></button>
+</div>
+<section class="panel" id="p-final-test">
 <nav><div class="scroll">
-  <a href="#mc">Multiple Choice</a><a href="#cmc">Complex MC</a><a href="#mp">Matching</a><a href="#es">Essay</a>
+  <a href="#ft-mc">Multiple Choice</a><a href="#ft-cmc">Complex MC</a><a href="#ft-mp">Matching</a><a href="#ft-es">Essay</a>
 </div></nav>
 <main id="app"></main>
+</section>
+<section class="panel" id="p-inequality" hidden>
+<nav><div class="scroll">
+  <a href="#iq-mc">Multiple Choice</a><a href="#iq-cmc">Complex MC</a><a href="#iq-mp">Matching</a><a href="#iq-es">Essay</a>
+</div></nav>
+<main id="app2"></main>
+</section>
 
 <script>
 {
 // {a/b} -> stacked fraction
 const F=s=>s.replace(/\{([^{}\/]+)\/([^{}]+)\}/g,'<span class="fr"><span>$1</span><span>$2</span></span>');
 const T=(en,id)=>`<p class="en">${F(en)}<span class="id">${F(id)}</span></p>`;
-const S=steps=>steps.map(x=>Array.isArray(x)?`<p>${F(x[0])}<span class="id">${F(x[1])}</span></p>`:`<p class="m">${F(x)}</p>`).join('');
-const NL=`<svg class="nl" viewBox="0 0 420 70" aria-label="number line"><line x1="10" y1="35" x2="410" y2="35" stroke="currentColor" stroke-width="2"/>${[-3,-2,-1,0,1,2,3,4,5,6].map((n,i)=>`<line x1="${30+i*40}" y1="29" x2="${30+i*40}" y2="41" stroke="currentColor"/><text x="${30+i*40}" y="62" text-anchor="middle" font-size="14" fill="currentColor">${n}</text>`).join('')}<line x1="110" y1="35" x2="310" y2="35" stroke="#1f5fbf" stroke-width="6"/><circle cx="110" cy="35" r="7" fill="#1f5fbf"/><circle cx="310" cy="35" r="7" fill="var(--card)" stroke="#1f5fbf" stroke-width="3"/></svg>`;
+const S=steps=>steps.map(x=>x.h?x.h:Array.isArray(x)?`<p>${F(x[0])}<span class="id">${F(x[1])}</span></p>`:`<p class="m">${F(x)}</p>`).join('');
+const NL=`<svg class="nl" viewBox="0 0 420 70" aria-label="number line"><line x1="10" y1="35" x2="410" y2="35" stroke="currentColor" stroke-width="2"/>${[-3,-2,-1,0,1,2,3,4,5,6].map((n,i)=>`<line x1="${30+i*40}" y1="29" x2="${30+i*40}" y2="41" stroke="currentColor"/><text x="${30+i*40}" y="62" text-anchor="middle" font-size="14" fill="currentColor">${n}</text>`).join('')}<line x1="110" y1="35" x2="310" y2="35" stroke="#1f5fbf" stroke-width="6"/><circle cx="110" cy="35" r="7" fill="#1f5fbf"/><circle cx="310" cy="35" r="7" style="fill:var(--card)" stroke="#1f5fbf" stroke-width="3"/></svg>`;
 
 const MC=[
 {q:T('Which of the following is a prime number?','Manakah dari berikut ini yang merupakan bilangan prima?'),o:['21','27','29','33'],a:2,s:[['21 = 3 × 7, 27 = 3 × 9, 33 = 3 × 11 are composite.','21, 27, dan 33 adalah bilangan komposit.'],['29 has only two factors: 1 and 29.','29 hanya memiliki dua faktor: 1 dan 29.'],'Answer: C (29)']},
 {q:T('What is the prime factorisation of 360?','Apa faktorisasi prima dari 360?'),o:['2³ × 3² × 5','2² × 3³ × 5','2³ × 3 × 15','2⁴ × 3 × 5'],a:0,s:['360 = 2 × 180 = 2 × 2 × 90 = 2 × 2 × 2 × 45','45 = 3 × 3 × 5','360 = 2³ × 3² × 5',['Option C is wrong because 15 is not prime.','Opsi C salah karena 15 bukan bilangan prima.'],'Answer: A']},
 {q:T('Work out √144 + ∛125.','Hitunglah √144 + ∛125.'),o:['17','19','22','29'],a:0,s:['√144 = 12 (because 12 × 12 = 144)','∛125 = 5 (because 5 × 5 × 5 = 125)','12 + 5 = 17','Answer: A']},
-{q:T('What is the Highest Common Factor (HCF) of 48 and 72?','Berapakah Faktor Persekutuan Terbesar (FPB) dari 48 dan 72?'),o:['6','12','24','144'],a:2,s:['48 = 2⁴ × 3','72 = 2³ × 3²',['HCF = lowest powers of common primes = 2³ × 3 = 24','FPB = pangkat terkecil dari faktor prima yang sama = 2³ × 3 = 24'],'Answer: C']},
 {q:T('Bus A leaves the station every 12 minutes and Bus B every 18 minutes. Both leave together at 07.00. At what time will they next leave together?','Bus A berangkat dari terminal setiap 12 menit dan Bus B setiap 18 menit. Keduanya berangkat bersama pukul 07.00. Pukul berapa mereka akan berangkat bersama lagi?'),o:['07.30','07.36','07.54','08.12'],a:1,s:['12 = 2² × 3, 18 = 2 × 3²',['LCM = 2² × 3² = 36 minutes','KPK = 2² × 3² = 36 menit'],'07.00 + 36 min = 07.36','Answer: B']},
 {q:T('Simplify {36/48}.','Sederhanakan {36/48}.'),o:['{2/3}','{3/4}','{9/16}','{4/5}'],a:1,s:[['HCF of 36 and 48 is 12.','FPB dari 36 dan 48 adalah 12.'],'{36/48} = {36 ÷ 12/48 ÷ 12} = {3/4}','Answer: B']},
 {q:T('Write 0.375 as a fraction in its simplest form.','Tuliskan 0,375 sebagai pecahan dalam bentuk paling sederhana.'),o:['{3/8}','{3/5}','{37/100}','{5/8}'],a:0,s:['0.375 = {375/1000}',['Divide top and bottom by 125.','Bagi pembilang dan penyebut dengan 125.'],'{375/1000} = {3/8}','Answer: A']},
@@ -132,39 +147,89 @@ const ES=[
  s:[['a) New price = 120% of the original (reverse percentage).','a) Harga baru = 120% dari harga awal (persentase terbalik).'],'Original = 2.760.000 ÷ 1.20 = Rp2.300.000',['b) Increase = 66 − 44 = 22','b) Kenaikan = 66 − 44 = 22'],'{22/44} × 100% = 50%',['c) Decrease = 2.500 − 2.150 = 350','c) Penurunan = 2.500 − 2.150 = 350'],'{350/2500} × 100% = 14%']}
 ];
 
+// number line: range mn..mx; a/b = endpoints (null = arrow to that side); ac/bc = closed circle?
+const NLg=(mn,mx,a,ac,b,bc)=>{const X=v=>30+(v-mn)*360/(mx-mn),c='style="fill:var(--acc);stroke:var(--acc)"';
+ const x1=a==null?14:X(a),x2=b==null?406:X(b);let t='';for(let v=mn;v<=mx;v++)t+=`<line x1="${X(v)}" y1="29" x2="${X(v)}" y2="41" stroke="currentColor"/><text x="${X(v)}" y="62" text-anchor="middle" font-size="13" fill="currentColor">${String(v).replace('-','−')}</text>`;
+ const dot=(v,cl)=>`<circle cx="${X(v)}" cy="35" r="7" style="fill:${cl?'var(--acc)':'var(--card)'};stroke:var(--acc)" stroke-width="3"/>`;
+ return `<svg class="nl" viewBox="0 0 420 70" aria-label="number line"><line x1="6" y1="35" x2="414" y2="35" stroke="currentColor" stroke-width="2"/>${t}<line x1="${x1}" y1="35" x2="${x2}" y2="35" stroke-width="6" ${c}/>${a==null?`<polygon points="4,35 18,27 18,43" ${c}/>`:dot(a,ac)}${b==null?`<polygon points="416,35 402,27 402,43" ${c}/>`:dot(b,bc)}</svg>`};
+
+const IQ={
+MC:[
+{q:T('Which inequality means “x is at least 7”?','Pertidaksamaan manakah yang berarti “x paling sedikit 7”?'),o:['x > 7','x ≥ 7','x < 7','x ≤ 7'],a:1,s:[['“At least 7” means 7 or more, so 7 is included.','“Paling sedikit 7” berarti 7 atau lebih, jadi 7 termasuk.'],'x ≥ 7','Answer: B']},
+{q:T('Which inequality is shown on the number line below?','Pertidaksamaan manakah yang ditunjukkan pada garis bilangan di bawah ini?')+NLg(-3,6,2,false,null),o:['x ≥ 2','x > 2','x < 2','x ≤ 2'],a:1,s:[['Open circle at 2 → 2 is not included.','Lingkaran kosong di 2 → 2 tidak termasuk.'],['Arrow to the right → numbers greater than 2.','Panah ke kanan → bilangan yang lebih besar dari 2.'],'x > 2','Answer: B']},
+{q:T('Which inequality is shown on the number line below?','Pertidaksamaan manakah yang ditunjukkan pada garis bilangan di bawah ini?')+NLg(-6,3,null,false,-3,true),o:['x < −3','x ≥ −3','x ≤ −3','x > −3'],a:2,s:[['Filled circle at −3 → −3 is included.','Lingkaran penuh di −3 → −3 termasuk.'],['Arrow to the left → numbers less than −3.','Panah ke kiri → bilangan yang lebih kecil dari −3.'],'x ≤ −3','Answer: C']},
+{q:T('Which value is NOT a solution of x < −1?','Nilai manakah yang BUKAN penyelesaian dari x < −1?'),o:['−4','−2','−1.5','−1'],a:3,s:[['−4, −2 and −1.5 are all less than −1.','−4, −2, dan −1,5 semuanya lebih kecil dari −1.'],['−1 < −1 is false, so −1 is not a solution.','−1 < −1 salah, jadi −1 bukan penyelesaian.'],'Answer: D']},
+{q:T('Solve x − 8 ≥ −3.','Selesaikan x − 8 ≥ −3.'),o:['x ≥ −11','x ≥ 5','x ≤ 5','x ≥ 11'],a:1,s:[['Add 8 to both sides:','Tambahkan 8 ke kedua ruas:'],'x ≥ −3 + 8','x ≥ 5','Answer: B']},
+{q:T('Solve −4x < 20.','Selesaikan −4x < 20.'),o:['x < −5','x > −5','x > 5','x < 5'],a:1,s:[['Divide both sides by −4. Dividing by a negative number FLIPS the sign.','Bagi kedua ruas dengan −4. Membagi dengan bilangan negatif MEMBALIK tanda.'],'x > {20/−4}','x > −5','Answer: B']},
+{q:T('Solve {x/3} + 2 > 5.','Selesaikan {x/3} + 2 > 5.'),o:['x > 1','x > 9','x > 21','x < 9'],a:1,s:['{x/3} > 5 − 2','{x/3} > 3',['Multiply both sides by 3:','Kalikan kedua ruas dengan 3:'],'x > 9','Answer: B']},
+{q:T('Solve 6x − 5 ≤ 2x + 11.','Selesaikan 6x − 5 ≤ 2x + 11.'),o:['x ≤ 4','x ≥ 4','x ≤ 1.5','x ≤ −4'],a:0,s:[['Collect x on the left, numbers on the right:','Kumpulkan x di ruas kiri, angka di ruas kanan:'],'6x − 2x ≤ 11 + 5','4x ≤ 16','x ≤ 4','Answer: A']},
+{q:T('Solve 2(x + 3) > 5x − 9.','Selesaikan 2(x + 3) > 5x − 9.'),o:['x > 5','x < 5','x < 4','x > −1'],a:1,s:['2x + 6 > 5x − 9','6 + 9 > 5x − 2x','15 > 3x','5 > x → x < 5',['Option C (x < 4) comes from forgetting to multiply 3 by 2.','Opsi C (x < 4) muncul jika lupa mengalikan 3 dengan 2.'],'Answer: B']},
+{q:T('Solve 4 − (2x − 6) ≥ 0.','Selesaikan 4 − (2x − 6) ≥ 0.'),o:['x ≤ 5','x ≥ 5','x ≤ −1','x ≥ −1'],a:0,s:[['The negative sign outside the bracket changes both signs:','Tanda negatif di luar kurung mengubah kedua tanda:'],'4 − 2x + 6 ≥ 0','10 − 2x ≥ 0','10 ≥ 2x','5 ≥ x → x ≤ 5',['Option C comes from writing 4 − 2x − 6 — a common mistake.','Opsi C muncul jika ditulis 4 − 2x − 6 — kesalahan umum.'],'Answer: A']},
+{q:T('Solve −3 < 2x + 1 ≤ 7.','Selesaikan −3 < 2x + 1 ≤ 7.'),o:['−2 < x ≤ 3','−1 < x ≤ 4','−2 ≤ x < 3','−4 < x ≤ 6'],a:0,s:[['Do the same to all three parts. Subtract 1:','Lakukan hal yang sama pada ketiga bagian. Kurangi 1:'],'−4 < 2x ≤ 6',['Divide all parts by 2:','Bagi semua bagian dengan 2:'],'−2 < x ≤ 3','Answer: A']},
+{q:T('What is the largest integer that satisfies 3x + 2 < 17?','Berapakah bilangan bulat terbesar yang memenuhi 3x + 2 < 17?'),o:['4','5','6','15'],a:0,s:['3x < 15','x < 5',['5 is not included, so the largest integer is 4.','5 tidak termasuk, jadi bilangan bulat terbesar adalah 4.'],'Answer: A']},
+{q:T('Which set lists all the integers that satisfy −1 ≤ x < 3?','Himpunan manakah yang memuat semua bilangan bulat yang memenuhi −1 ≤ x < 3?'),o:['{−1, 0, 1, 2}','{0, 1, 2}','{−1, 0, 1, 2, 3}','{0, 1, 2, 3}'],a:0,s:[['−1 is included (≤), 3 is not included (<).','−1 termasuk (≤), 3 tidak termasuk (<).'],'Integers: −1, 0, 1, 2','Answer: A']}
+],
+CMC:[
+{q:T('Which inequalities have the solution x > 3? (Choose all correct answers.)','Pertidaksamaan manakah yang penyelesaiannya x > 3? (Pilih semua jawaban yang benar.)'),o:['x + 5 > 8','−2x < −6','3x < 9','9 − x < 6','{x/3} > 9'],a:[0,1,3],s:['A: x > 8 − 5 → x > 3 ✓',['B: divide by −2, flip → x > 3 ✓','B: bagi dengan −2, balik tanda → x > 3 ✓'],'C: x < 3 ✗','D: −x < −3 → x > 3 ✓','E: x > 27 ✗','Answer: A, B and D']},
+{q:T('Which integers satisfy 5 ≤ 2x + 3 < 11? (Choose all correct answers.)','Bilangan bulat manakah yang memenuhi 5 ≤ 2x + 3 < 11? (Pilih semua jawaban yang benar.)'),o:['x = 0','x = 1','x = 2','x = 3','x = 4'],a:[1,2,3],s:['Subtract 3: 2 ≤ 2x < 8','Divide by 2: 1 ≤ x < 4',['1 is included, 4 is not.','1 termasuk, 4 tidak termasuk.'],'Integers: 1, 2, 3','Answer: B, C and D']},
+{q:T('Consider the inequality −3x ≥ 12. Which statements are TRUE? (Choose all correct answers.)','Perhatikan pertidaksamaan −3x ≥ 12. Manakah pernyataan yang BENAR? (Pilih semua jawaban yang benar.)'),o:['The solution is x ≤ −4.','x = −4 is a solution.','x = 0 is a solution.','On a number line: filled circle at −4 with an arrow to the right.'],a:[0,1],s:[['Divide by −3, flip the sign: x ≤ −4 ✓','Bagi dengan −3, balik tanda: x ≤ −4 ✓'],['−3(−4) = 12 ≥ 12 is true ✓','−3(−4) = 12 ≥ 12 benar ✓'],['−3(0) = 0 ≥ 12 is false ✗','−3(0) = 0 ≥ 12 salah ✗'],['x ≤ −4 points to the LEFT, not right ✗','x ≤ −4 mengarah ke KIRI, bukan kanan ✗'],'Answer: A and B']}
+],
+MP:{q:T('Match each inequality (a–c) with its solution.','Pasangkan setiap pertidaksamaan (a–c) dengan penyelesaiannya.'),
+ items:['a) 5x > −15','b) 3 − x ≥ 6','c) −{x/2} > 1.5'],
+ o:['x > −3','x ≥ −3','x < −3','x ≤ −3','x > 3','x < 3'],a:[0,3,2],
+ s:[['a) Divide by 5 (positive, no flip): x > −3','a) Bagi dengan 5 (positif, tidak dibalik): x > −3'],['b) −x ≥ 3 → multiply by −1, flip: x ≤ −3','b) −x ≥ 3 → kalikan dengan −1, balik: x ≤ −3'],['c) Multiply by −2, flip: x < −3','c) Kalikan dengan −2, balik: x < −3'],'Answer: a → x > −3, b → x ≤ −3, c → x < −3']},
+ES:[
+{q:`<div class="part">${T('a) Solve 3(x − 2) − 4 > x + 6 and show the solution on a number line.','a) Selesaikan 3(x − 2) − 4 > x + 6 dan tunjukkan penyelesaiannya pada garis bilangan.')}${T('b) Solve {x + 1/2} − {x − 2/3} ≥ 1.','b) Selesaikan {x + 1/2} − {x − 2/3} ≥ 1.')}</div>`,
+ s:['a) 3x − 6 − 4 > x + 6','3x − 10 > x + 6','2x > 16','x > 8',['Open circle at 8, arrow to the right:','Lingkaran kosong di 8, panah ke kanan:'],{h:NLg(3,12,8,false,null)},['b) Multiply every term by 6 (LCM of 2 and 3):','b) Kalikan setiap suku dengan 6 (KPK dari 2 dan 3):'],'3(x + 1) − 2(x − 2) ≥ 6','3x + 3 − 2x + 4 ≥ 6','x + 7 ≥ 6','x ≥ −1']},
+{q:T('A taxi charges Rp7.000 at the start plus Rp4.500 for every kilometre. Rina has Rp50.000.','Sebuah taksi mengenakan biaya awal Rp7.000 ditambah Rp4.500 setiap kilometer. Rina memiliki Rp50.000.')+
+ `<div class="part">${T('a) Write an inequality for the distance d (in km) she can travel.','a) Tuliskan pertidaksamaan untuk jarak d (dalam km) yang dapat ia tempuh.')}${T('b) What is the greatest whole number of kilometres she can travel?','b) Berapa jarak terjauh (bilangan bulat km) yang dapat ia tempuh?')}</div>`,
+ s:['a) 7.000 + 4.500d ≤ 50.000','b) 4.500d ≤ 43.000','d ≤ {43.000/4.500} ≈ 9.56',['Round DOWN, because 10 km would cost more than Rp50.000.','Bulatkan ke BAWAH, karena 10 km akan lebih dari Rp50.000.'],'Check: 7.000 + 4.500 × 9 = 47.500 ✓; × 10 = 52.000 ✗','Greatest distance = 9 km']},
+{q:T('Dina scored 72, 65 and 80 on three maths tests. She wants an average of at least 75 after the fourth test.','Dina mendapat nilai 72, 65, dan 80 pada tiga ulangan matematika. Ia ingin rata-ratanya paling sedikit 75 setelah ulangan keempat.')+
+ `<div class="part">${T('a) Write an inequality for her fourth score, x.','a) Tuliskan pertidaksamaan untuk nilai keempatnya, x.')}${T('b) Find the minimum score she needs.','b) Tentukan nilai minimum yang ia butuhkan.')}</div>`,
+ s:['a) {72 + 65 + 80 + x/4} ≥ 75','b) 217 + x ≥ 300','x ≥ 83',['She needs at least 83.','Ia membutuhkan nilai paling sedikit 83.']]}
+]};
+
 const L='ABCDE';
-let n=0,h='';
-const head=(id,en,ind)=>`<h2 id="${id}">${en}<span class="id">${ind}</span></h2>`;
-const sol=(i,s)=>`<div class="sol" id="s${i}"><p class="m">Solution <span class="id" style="display:inline">/ Penyelesaian</span></p>${S(s)}</div>`;
+let n=0,h='',P='ft';
+const head=(id,en,ind)=>`<h2 id="${P}-${id}">${en}<span class="id">${ind}</span></h2>`;
+const sol=(i,s)=>`<div class="sol" id="${P}s${i}"><p class="m">Solution <span class="id" style="display:inline">/ Penyelesaian</span></p>${S(s)}</div>`;
+const render=(D,el,p)=>{n=0;h='';P=p;const {MC,CMC,MP,ES}=D;
 
 h+=head('mc','Section A · Multiple Choice','Bagian A · Pilihan Ganda');
 MC.forEach(x=>{n++;h+=`<div class="q" data-t="mc" data-i="${n}" data-a="${x.a}"><div class="qh"><span class="no">${n}</span><div>${x.q}</div></div>
 <div class="opts">${x.o.map((o,j)=>`<button class="opt" data-j="${j}"><b>${L[j]}</b><span>${F(o)}</span></button>`).join('')}</div>
-<div class="fb"></div><div class="bar"><button class="btn ghost" data-sol="${n}">Show solution</button></div>${sol(n,x.s)}</div>`});
+<div class="fb"></div><div class="bar"><button class="btn ghost" data-sol="${P}s${n}">Show solution</button></div>${sol(n,x.s)}</div>`});
 
 h+=head('cmc','Section B · Complex Multiple Choice','Bagian B · Pilihan Ganda Kompleks');
 CMC.forEach(x=>{n++;h+=`<div class="q" data-t="cmc" data-i="${n}" data-a="${x.a.join(',')}"><div class="qh"><span class="no">${n}</span><div>${x.q}</div></div>
 <div class="opts">${x.o.map((o,j)=>`<label class="opt"><input type="checkbox" value="${j}"><b>${L[j]}</b><span>${F(o)}</span></label>`).join('')}</div>
-<div class="fb"></div><div class="bar"><button class="btn" data-chk>Check</button><button class="btn ghost" data-sol="${n}">Show solution</button></div>${sol(n,x.s)}</div>`});
+<div class="fb"></div><div class="bar"><button class="btn" data-chk>Check</button><button class="btn ghost" data-sol="${P}s${n}">Show solution</button></div>${sol(n,x.s)}</div>`});
 
 n++;
 h+=head('mp','Section C · Matching Pairs','Bagian C · Menjodohkan');
 h+=`<div class="q" data-t="mp" data-i="${n}" data-a="${MP.a.join(',')}"><div class="qh"><span class="no">${n}</span><div>${MP.q}</div></div>
 <div class="match">${MP.items.map((it,k)=>`<label><span class="l">${F(it)}</span><select><option value="">— choose —</option>${MP.o.map((o,j)=>`<option value="${j}">${o}</option>`).join('')}</select></label>`).join('')}</div>
-<div class="fb"></div><div class="bar"><button class="btn" data-chk>Check</button><button class="btn ghost" data-sol="${n}">Show solution</button></div>${sol(n,MP.s)}</div>`;
+<div class="fb"></div><div class="bar"><button class="btn" data-chk>Check</button><button class="btn ghost" data-sol="${P}s${n}">Show solution</button></div>${sol(n,MP.s)}</div>`;
 
 h+=head('es','Section D · Essay','Bagian D · Uraian');
 ES.forEach(x=>{n++;h+=`<div class="q" data-t="es"><div class="qh"><span class="no">${n}</span><div>${x.q}</div></div>
-<div class="bar"><button class="btn ghost" data-sol="${n}">Show solution</button></div>${sol(n,x.s)}</div>`});
+<div class="bar"><button class="btn ghost" data-sol="${P}s${n}">Show solution</button></div>${sol(n,x.s)}</div>`});
 
-const app=document.getElementById('app');
-app.innerHTML=h;
+el.innerHTML=h};
+render({MC,CMC,MP,ES},document.getElementById('app'),'ft');
+render(IQ,document.getElementById('app2'),'iq');
+const app=document.body;
+const tabs=[...document.querySelectorAll('[data-tab]')];
+const show=t=>{tabs.forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);document.getElementById('p-'+b.dataset.tab).hidden=!on})};
+tabs.forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);try{history.replaceState(null,'','#'+b.dataset.tab)}catch(e){location.hash=b.dataset.tab}window.scrollTo(0,0)}));
+const fromHash=()=>{const k=location.hash.slice(1);if(k.startsWith('iq')||k==='inequality')show('inequality');else if(k.startsWith('ft')||k==='final-test')show('final-test')};
+fromHash();addEventListener('hashchange',fromHash);
 
 const setFb=(q,ok,txt)=>{const f=q.querySelector('.fb');f.className='fb '+(ok?'ok':'no');f.textContent=txt};
 
 app.addEventListener('click',e=>{
   const sb=e.target.closest('[data-sol]');
-  if(sb){const s=document.getElementById('s'+sb.dataset.sol);const on=s.classList.toggle('on');sb.textContent=on?'Hide solution':'Show solution';return}
+  if(sb){const s=document.getElementById(sb.dataset.sol);const on=s.classList.toggle('on');sb.textContent=on?'Hide solution':'Show solution';return}
   const op=e.target.closest('button.opt');
   if(op){const q=op.closest('.q'),a=+q.dataset.a,j=+op.dataset.j;
     q.querySelectorAll('.opt').forEach(b=>b.classList.remove('ok','no'));
